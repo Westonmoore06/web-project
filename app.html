@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Court Streak — Basketball Shot Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #eef2f5;
+      color: #222222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .top-nav {
+      width: 100%;
+      background-color: #002e5d;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .top-nav a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      margin: 0 15px;
+      font-size: 15px;
+    }
+
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+    .game-card {
+      background-color: #ffffff;
+      width: 90%;
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      color: #002e5d;
+      font-family: Georgia, serif;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #555555;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background-color: #f4f6f9;
+      padding: 10px 6px;
+      border-radius: 8px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #666666;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: bold;
+      color: #002e5d;
+      margin-top: 4px;
+    }
+
+    .court-display {
+      background: linear-gradient(to bottom, #1e3c5a, #2c5364);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 24px 16px;
+      margin-bottom: 20px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ball-icon {
+      font-size: 42px;
+      margin-bottom: 8px;
+      transition: transform 0.25s ease;
+    }
+
+    .ball-icon.bounce {
+      transform: scale(1.25) translateY(-10px);
+    }
+
+    .result-text {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .swish {
+      color: #7ef9a9;
+    }
+
+    .miss {
+      color: #ff9c9c;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-layup {
+      background-color: #2ecc71;
+      color: #ffffff;
+    }
+
+    .btn-freethrow {
+      background-color: #002e5d;
+      color: #ffffff;
+    }
+
+    .btn-three {
+      background-color: #e67e22;
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      background-color: #d9dfe5;
+      color: #333333;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <a href="scratch.html">← Back to Scratch Page</a>
+    <a href="index.html">My Resume</a>
+  </div>
+
+  <div class="game-card">
+    <h1>Court Streak</h1>
+    <p class="subtitle">Pick your shot, build a streak, and track your shooting percentage!</p>
+
+    <div class="scoreboard">
+      <div class="stat-box">
+        <div class="stat-label">Points</div>
+        <div class="stat-value" id="points">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">FG %</div>
+        <div class="stat-value" id="percentage">0%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Streak</div>
+        <div class="stat-value" id="streak">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Best</div>
+        <div class="stat-value" id="best-streak">0</div>
+      </div>
+    </div>
+
+    <div class="court-display">
+      <div class="ball-icon" id="ball">🏀</div>
+      <div class="result-text" id="message">Choose a shot below to start!</div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-layup" onclick="shoot('layup')">Drive for a Layup (2 pts — 75% chance)</button>
+      <button class="btn-freethrow" onclick="shoot('midrange')">Mid-Range Jumper (2 pts — 55% chance)</button>
+      <button class="btn-three" onclick="shoot('three')">Pull-Up Three-Pointer (3 pts — 38% chance)</button>
+      <button class="btn-reset" onclick="resetGame()">Reset Stats</button>
+    </div>
+  </div>
+
+  <script>
+    let points = 0;
+    let makes = 0;
+    let attempts = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    function shoot(shotType) {
+      let chance = 0;
+      let pointValue = 2;
+      let shotName = "";
+
+      if (shotType === "layup") {
+        chance = 0.75;
+        pointValue = 2;
+        shotName = "layup";
+      } else if (shotType === "midrange") {
+        chance = 0.55;
+        pointValue = 2;
+        shotName = "mid-range jumper";
+      } else {
+        chance = 0.38;
+        pointValue = 3;
+        shotName = "three-pointer";
+      }
+
+      attempts++;
+      const madeShot = Math.random() < chance;
+      const ball = document.getElementById("ball");
+      const message = document.getElementById("message");
+
+      ball.classList.add("bounce");
+      setTimeout(() => ball.classList.remove("bounce"), 250);
+
+      if (madeShot) {
+        makes++;
+        points += pointValue;
+        streak++;
+        if (streak > bestStreak) {
+          bestStreak = streak;
+        }
+        message.textContent = "SWISH! You made the " + shotName + " (+" + pointValue + " pts)!";
+        message.className = "result-text swish";
+      } else {
+        streak = 0;
+        message.textContent = "BRICK! Missed the " + shotName + ". Keep shooting!";
+        message.className = "result-text miss";
+      }
+
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      document.getElementById("points").textContent = points;
+      document.getElementById("streak").textContent = streak;
+      document.getElementById("best-streak").textContent = bestStreak;
+      const pct = attempts === 0 ? 0 : Math.round((makes / attempts) * 100);
+      document.getElementById("percentage").textContent = pct + "%";
+    }
+
+    function resetGame() {
+      points = 0;
+      makes = 0;
+      attempts = 0;
+      streak = 0;
+      bestStreak = 0;
+      const message = document.getElementById("message");
+      message.textContent = "Stats cleared! Choose a shot to start.";
+      message.className = "result-text";
+      updateDisplay();
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+/* 1. Custom background color and default font family */
+body {
+  background-color: #eef2f5;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #333333;
+  margin: 0;
+  padding: 0;
+}
+
+/* 2. Header font color and font family */
+h1, h2 {
+  color: #002e5d;
+  font-family: Georgia, serif;
+}
+
+/* 3. Div 1: Top navigation bar positioning */
+.top-nav {
+  background-color: #002e5d;
+  padding: 15px;
+  text-align: center;
+}
+
+.top-nav a {
+  color: #ffffff;
+  margin: 0 15px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* 4. Div 2: Main content card positioning */
+.main-box {
+  width: 80%;
+  margin: 25px auto;
+  background-color: #ffffff;
+  padding: 25px;
+  border-radius: 8px;
+}
+
+/* 5. Div 3: Footer positioning */
+.footer-box {
+  text-align: center;
+  padding: 20px;
+  color: #666666;
+  font-size: 14px;
+}
